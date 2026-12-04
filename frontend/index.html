@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ledger</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <h1>ledger</h1>
+  <p id="message"></p>
+
+  <section>
+    <h2>Balances</h2>
+    <ul id="accounts"></ul>
+  </section>
+
+  <section>
+    <h2>New transaction</h2>
+    <form id="new-transaction">
+      <label>Date <input name="date" type="date" required></label>
+      <label>Account <input name="account" required></label>
+      <label>Description <input name="description" required></label>
+      <label>Category <input name="category" required></label>
+      <label>Amount <input name="amount" placeholder="-12.50" required></label>
+      <button type="submit">Add</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Transactions</h2>
+    <table id="transactions">
+      <thead>
+        <tr>
+          <th>Id</th>
+          <th>Date</th>
+          <th>Account</th>
+          <th>Description</th>
+          <th>Category</th>
+          <th class="amount">Amount</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</body>
+</html>
