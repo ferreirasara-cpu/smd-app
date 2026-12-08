@@ -1,0 +1,44 @@
+# The whole application on your laptop: docker compose up --build
+services:
+  api:
+    build: .
+    # The settings of the API, as environment variables: DATABASE_URL,
+    # for the database of the service db, with the password of the file
+    # .env, and CORS_ORIGINS, the origin of the page served by web.
+    # Then start the API only when the service db is healthy.
+    environment:
+      DATABASE_URL: postgresql://ledger:${POSTGRES_PASSWORD}@db:5432/ledger
+      CORS_ORIGINS: http://localhost:8080
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: ledger
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in the file .env}
+      POSTGRES_DB: ledger
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ledger -d ledger"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  web:
+    image: nginx:1.29-alpine
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

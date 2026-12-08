@@ -13,9 +13,7 @@ from sqlalchemy.orm import (
 )
 from sqlalchemy.types import TypeDecorator
 
-# Where the database lives: a SQLite file called ledger.db in the folder where
-# the program runs. Switching to another database would only change this line.
-DATABASE_URL = "sqlite:///ledger.db"
+from ledger import settings
 
 
 class Money(TypeDecorator):
@@ -76,14 +74,16 @@ class TransactionRow(Base):
     account: Mapped[Account] = relationship(back_populates="rows")
 
 
-# One engine for the whole program: it manages the connections to the file.
-engine = create_engine(DATABASE_URL)
+# One engine for the whole program: it manages the connections to the database.
+engine = create_engine(settings.DATABASE_URL)
 
 
 @event.listens_for(engine, "connect")
 def enable_foreign_keys(dbapi_connection, connection_record):
-    """SQLite checks foreign keys only when asked to, once per connection."""
-    dbapi_connection.execute("PRAGMA foreign_keys = ON")
+    """SQLite checks foreign keys only when asked to, once per connection.
+    PostgreSQL always checks them, and doesn't know PRAGMA."""
+    if engine.dialect.name == "sqlite":
+        dbapi_connection.execute("PRAGMA foreign_keys = ON")
 
 
 def create_tables() -> None:
