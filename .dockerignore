@@ -1,0 +1,11 @@
+# Not sent to Docker when it builds the image.
+.git/
+.github/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.db
+.env
+tests/
+frontend/
